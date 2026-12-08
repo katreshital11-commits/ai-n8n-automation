@@ -50,7 +50,13 @@ The walkthrough demonstrates the portfolio project's workflow and tested event-p
 
 **Important implementation boundary:** The example demonstrates atomicity for database effects. External CRM, WhatsApp, SMS, or other API calls are not made transactionally by this file. For reliable external delivery, use a transactional outbox, retry handling, and downstream idempotency.
 
-### 🧰 4. Additional Resources
+### ☁️ 4. Cloudflare Durable Object Reliability Demo
+
+- **[`cloudflare-durable-object-idempotency-demo/`](cloudflare-durable-object-idempotency-demo/)** — Isolated Cloudflare Worker and SQLite-backed Durable Object demonstrating concurrent reservation control, duplicate protection, retry after release, token fencing, and bearer-token authentication.
+- **Verified live result:** 100 simultaneous same-key requests produced exactly 1 accepted reservation and 99 HTTP 409 duplicate conflicts; all five live test scenarios passed.
+- **Scope:** Isolated test Worker only. Crash/restart recovery, production integration, and production-scale load were not tested.
+
+### 🧰 5. Additional Resources
 
 - **`README.md`** — Project overview, repository structure, and engineering principles.
 - **`LearnTube-Certificate-sheetal-katre.jpg`** — Assessment certificate image.
