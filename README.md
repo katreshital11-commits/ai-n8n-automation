@@ -31,6 +31,8 @@ The exact scope, integrations, and handover are agreed for each business require
 
 Workflow assets include WhatsApp automation, enquiry processing, and AI-assisted intent extraction. These can serve as starting points for tailored lead-management workflows.
 
+**Featured solution:** [Inbound AI Lead Management — solution overview, setup checklist, and testing guide](./solutions/inbound-ai-lead-management/README.md).
+
 Relevant files:
 - `whatsapp-auto-reply-bot.json` — WhatsApp message automation workflow.
 - `AI Powered_ Autonomous Real Estate NLP & Intent Engine -.json` — intent extraction for real-estate enquiries, including informal Roman Hinglish requests.
