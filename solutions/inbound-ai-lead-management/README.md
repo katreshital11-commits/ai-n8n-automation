@@ -1,155 +1,129 @@
 # Inbound AI Lead Management
+### WhatsApp Enquiries → AI Understanding → Organized Leads → Faster Team Response
 
-**An AI-assisted enquiry workflow by OmniEngine AI Studio**
+**A business workflow solution by OmniEngine AI Studio**
 
-Turn incoming WhatsApp enquiries into structured lead records, generate a context-aware first response, and notify your team—without manually copying every enquiry into a spreadsheet.
+This solution is designed to help businesses organize inbound WhatsApp enquiries. It receives a message, normalizes sender and message details, uses an AI model to understand the request, prepares a structured lead record, and supports a customer acknowledgement plus an internal team notification.
 
-> **Implementation status:** This page documents the current workflow design and setup requirements. Live end-to-end operation depends on the client's Meta, OpenAI, Google Sheets, Gmail, and n8n configuration. Do not treat this page as proof of a completed client deployment or verified production service.
+Suitable starting point for enquiry-led businesses such as real estate, service providers, education, and appointment-based teams. Fields, business knowledge, response wording, and routing must be configured for each client.
+
+**Discuss an implementation:** [OmniEngine AI Studio](https://www.omniengineaistudio.com/) · [contact@omniengineaistudio.com](mailto:contact@omniengineaistudio.com) · **WhatsApp:** +91 74156 55602
+
+---
 
 ## The business problem
 
-When enquiries arrive on WhatsApp, teams can spend time reading messages, identifying what the customer needs, recording details, replying, and notifying the right person. Manual handling can make it harder to keep lead information organized and respond consistently.
+- Enquiries arrive while staff are busy or outside office hours.
+- Customer needs and contact details are buried in chat messages.
+- Teams manually copy information between WhatsApp, spreadsheets, email, and CRM tools.
+- Urgent enquiries and requests needing a human may not be easy to identify.
 
-## What this workflow is designed to do
+## What the solution is designed to do
 
-1. Receive an inbound WhatsApp webhook event.
-2. Normalize the message and sender details.
-3. Prepare a structured request for an AI model.
-4. Extract enquiry intent and useful lead information.
-5. Append the structured lead record to Google Sheets.
-6. Send an AI-assisted WhatsApp response.
-7. Email an internal lead notification to the business team.
+- Capture inbound WhatsApp message events.
+- Normalize message text, sender details, message ID, and timestamp.
+- Use AI to classify intent and extract only information the customer actually provided.
+- Prepare a structured lead record for Google Sheets or a configured CRM.
+- Draft a concise acknowledgement or one useful follow-up question.
+- Notify the internal team and flag cases requiring human attention.
 
-## Workflow architecture
+These are intended capabilities, not measured performance claims. Actual results depend on configuration, connected services, message volume, and testing.
+
+## Workflow overview
 
 ```mermaid
 flowchart TD
-    A[WhatsApp inbound webhook] --> B[Normalize incoming message]
-    B --> C[Prepare AI request]
-    C --> D[AI enquiry understanding]
-    D --> E[Parse response and build lead row]
-    E --> F[Append lead to Google Sheets]
-    F --> G[Send WhatsApp reply]
-    G --> H[Send internal email notification]
+ A[Customer sends WhatsApp message] --> B[WhatsApp Cloud API webhook]
+ B --> C[Normalize incoming message]
+ C --> D[Prepare AI request]
+ D --> E[AI understands enquiry]
+ E --> F[Validate and build lead record]
+ F --> G[Save to Google Sheets or CRM]
+ G --> H[Prepare customer response]
+ G --> I[Notify internal team]
+ H --> J[Human team handles complex cases]
+ I --> J
 ```
 
-## Lead information captured
+## How it works
 
-The workflow is designed around an 18-column lead record:
+| Stage | Process | Business value |
+|---|---|---|
+| 1. Receive | WhatsApp Cloud API webhook receives the event. | Consistent entry point for enquiries. |
+| 2. Normalize | Extract sender, message, message ID, and timestamp. | Predictable input for downstream steps. |
+| 3. Understand | AI interprets the request and extracts configured fields. | Less manual reading and categorization. |
+| 4. Prepare lead | Build a record with name, city, intent, requirement, budget, and timeline when provided. | More organized lead information. |
+| 5. Store | Append to Google Sheets or a configured CRM. | Central place for team review. |
+| 6. Respond | Prepare acknowledgement or one relevant question. | Clear next step for the customer. |
+| 7. Notify | Send an internal summary to the responsible team. | Visibility and human follow-up. |
 
-| Field | Purpose |
-|---|---|
-| Lead ID | Reference for the enquiry event |
-| Created At | Time the lead record was created |
-| Customer Name | Sender name, when available |
-| WhatsApp Number | Sender's WhatsApp identifier |
-| City | Location extracted from the enquiry |
-| Preferred Language | Language for communication |
-| Industry | Business category or enquiry context |
-| Intent | What the customer is asking about |
-| Requirement | Product, service, or need |
-| Budget | Budget details, if shared |
-| Timeline | Expected decision or action timeframe |
-| Lead Status | Initial lead qualification status |
-| Needs Human | Indicates when a team member should review |
-| Conversation Summary | Short summary of the enquiry |
-| Last Message ID | Message reference |
-| Opt-in / Communication Preference | Consent and communication preference record |
-| Next Follow-up | Follow-up planning field |
-| Follow-up Sent | Follow-up tracking field |
+## Example customer journey
 
-Only collect information that is relevant to the business purpose. Missing details should remain unknown rather than being invented by the AI.
+**Customer message**
 
-## Example enquiry
+> Hi, I am looking for a 2 BHK flat in Indore. Please share available options.
 
-**Incoming message**
+**Possible structured lead**
 
-> Hi, I am looking for a 2 BHK flat in Indore. My budget is around 45 lakh. Can someone share options?
+- Intent: Property enquiry
+- Requirement: 2 BHK flat
+- City: Indore
+- Budget: Not provided
+- Next useful question: What is your preferred budget range?
 
-**Illustrative structured result**
+**Illustrative acknowledgement**
 
-| Attribute | Example |
-|---|---|
-| Intent | Property enquiry |
-| City | Indore |
-| Requirement | 2 BHK flat |
-| Budget | Around ₹45 lakh |
-| Needs Human | Review / sales follow-up |
+> Thank you for contacting us. I can help with your 2 BHK requirement in Indore. Could you share your preferred budget range so our team can guide you better?
 
-This is an illustrative example, not a captured customer record or a measured result.
+This is an illustration, not a live customer transcript. Inventory, prices, availability, and appointment promises must come from verified business data—not AI assumptions.
 
-## Integrations
+## Configurable lead fields
 
-- **n8n** — workflow orchestration and webhook handling.
-- **WhatsApp Cloud API** — inbound messages and outbound replies.
-- **OpenAI API** — structured enquiry understanding.
-- **Google Sheets API** — lead record storage.
-- **Gmail** — internal team notification.
+Customer name, WhatsApp number, city, preferred language, intent, requirement, budget, timeline, lead status, human-review flag, summary, and message reference. Unknown details should remain blank or be marked as not provided.
 
-The client supplies and authorizes their own accounts and credentials. Credentials must be stored in n8n credentials or protected environment variables—not in workflow JSON, screenshots, source code, or Git commits.
+## Technology components
 
-## Setup requirements
+- **n8n** — workflow orchestration.
+- **WhatsApp Cloud API** — inbound messages and approved outbound messaging.
+- **OpenAI API** — structured enquiry understanding and response drafting.
+- **Google Sheets API** — lead storage; CRM can be substituted.
+- **Gmail** — internal notification.
 
-Before enabling the workflow, configure:
+Equivalent services may be used after scope review.
 
-1. An n8n instance with the workflow imported or built.
-2. A Meta WhatsApp Cloud API app, registered phone number, webhook callback, and `messages` subscription.
-3. An approved OpenAI API key stored securely in n8n.
-4. A Google Sheet with a tab named `Leads` and the 18 column headers above in row 1.
-5. Google Sheets OAuth access for the target spreadsheet.
-6. Gmail access for the internal notification recipient.
-7. n8n variables for the WhatsApp access token, phone number ID, verification token, and OpenAI API key.
+## Client implementation checklist
 
-Use placeholders for credentials in any shared configuration. Never publish real access tokens, webhook secrets, spreadsheet credentials, or private customer data.
+1. Confirm business type, services, service area, business hours, and approved FAQs.
+2. Configure Meta WhatsApp Business Account, phone number, webhook, and `messages` subscription.
+3. Store AI provider credentials securely in n8n.
+4. Map agreed lead fields to Google Sheets or CRM.
+5. Configure internal notification recipients and human handoff owner.
+6. Approve customer response wording, consent handling, and retention rules.
+7. Test normal, missing-field, duplicate, unsupported-message, and failure scenarios.
+8. Obtain business-owner approval before live activation.
 
-## Validation checklist
+See [SETUP.md](./SETUP.md) and [TESTING.md](./TESTING.md).
 
-Test with a business-owned WhatsApp number and a test contact that has explicitly opted in.
+## Important operational safeguards
 
-- [ ] Meta webhook verification succeeds.
-- [ ] The Meta webhook is subscribed to the `messages` field.
-- [ ] A text enquiry reaches the active n8n workflow.
-- [ ] The AI response is valid and does not invent business facts.
-- [ ] A single lead row is written to the correct Google Sheet.
-- [ ] The WhatsApp reply reaches the opted-in test contact.
-- [ ] The internal email notification reaches the intended team inbox.
-- [ ] Missing fields and non-text message events are handled safely.
-- [ ] Credentials and private customer data are absent from repository files and logs.
+- **Consent:** Message customers only in accordance with opt-in, applicable law, and WhatsApp policies. An enquiry is not blanket consent for unrelated marketing.
+- **24-hour service window:** Free-form replies are generally limited to the customer service window after a user message. Outside it, an approved template may be required.
+- **Human handoff:** Escalate complaints, sensitive cases, uncertain AI outputs, and requests for a person.
+- **Accuracy:** Never invent pricing, availability, inventory, or appointment confirmation.
+- **Data protection:** Collect only necessary information, restrict sheet/CRM access, and define retention.
+- **Reliability:** Validate webhook payloads and plan for duplicate events, retries, rate limits, and downstream failures.
+- **Monitoring:** Review failed executions and retest after workflow changes.
 
-Do not describe the workflow as live, tested, or production-ready until these checks have actually passed in the target environment.
+## Scope and implementation status
 
-## Important deployment considerations
+This page documents the solution approach and implementation checklist. It does not claim a live client deployment, production security review, or end-to-end acceptance test. A client-specific workflow export, credentials, connected accounts, and deployment settings are not included here. Configure and validate the workflow in the client's own environment before live use.
 
-This workflow is a starting point that must be configured for each business. Before real customer use:
+## Work with OmniEngine AI Studio
 
-- **Consent:** Record and respect the customer's opt-in and communication preferences. Do not send marketing or follow-up messages without the required consent.
-- **WhatsApp policy:** Outside the customer service window, use an approved message template where required. Respect opt-outs.
-- **Human review:** Route sensitive, uncertain, or high-value enquiries to a person. AI output should not make binding promises or invent prices, availability, or terms.
-- **Duplicate handling:** Add and test idempotency before relying on the workflow for repeated webhook deliveries. The current described flow should not be assumed to prevent duplicate lead rows.
-- **Error handling:** Add monitoring and retry rules for temporary API failures, and make sure retries do not create duplicate side effects.
-- **Privacy:** Define retention, access permissions, and deletion procedures for customer data in Sheets, Gmail, and n8n.
-- **Business configuration:** Replace example prompts and response rules with the client's approved business information.
+If your team handles WhatsApp enquiries manually and wants a more organized capture, understanding, and routing process, let's discuss a focused implementation around your existing tools.
 
-The separate follow-up scheduler is not part of this workflow. Do not enable automated follow-ups until consent checks, opt-out handling, duplicate protection, and sent-status tracking have been validated.
+**Website:** https://www.omniengineaistudio.com/  
+**Email:** contact@omniengineaistudio.com  
+**WhatsApp:** +91 74156 55602
 
-## Engagement approach
-
-OmniEngine AI Studio can scope this workflow around your enquiry channels, lead fields, CRM or spreadsheet, response rules, and team handoff process.
-
-1. Review the current enquiry process.
-2. Agree on the required fields, response boundaries, and integrations.
-3. Configure the workflow with client-owned accounts.
-4. Test agreed scenarios and review the results together.
-5. Document the handover and support requirements.
-
-## Discuss this solution
-
-**OmniEngine AI Studio**
-
-- Website: https://www.omniengineaistudio.com/
-- Email: contact@omniengineaistudio.com
-- WhatsApp: +91 74156 55602
-
-**Repository:** [AI n8n Automation](https://github.com/katreshital11-commits/ai-n8n-automation)
-
-*AI-assisted lead handling. Clear workflows. Human control where it matters.*
+*OmniEngine AI Studio — Intelligent Systems. Engineered for Business.*
