@@ -1,77 +1,82 @@
-# ⚡ Reliable n8n AI Automation | Python FastAPI, PostgreSQL, API Integrations, Event Validation & Idempotency
+# OmniEngine AI Studio — AI Automation & Business Workflow Solutions
 
-Production-oriented AI automation workflows, event-driven integrations, data validation pipelines, and custom Python components built with n8n, PostgreSQL, Redis, APIs, and LLM-powered processing.
+OmniEngine AI Studio designs AI-powered business systems that help teams manage enquiries, coordinate operations, connect business tools, and reduce repetitive manual work.
 
-This repository demonstrates practical engineering patterns for reliable automation, including input validation, duplicate-event prevention, transactional database writes, structured AI outputs, and resilient workflow design.
+This repository brings together workflow implementations and reusable engineering components for practical business automation. It is intended for business owners, AI startups, and technology partners evaluating automation solutions.
 
-## 🎥 Project Demo Video
+**Website:** https://www.omniengineaistudio.com/  
+**Business enquiries:** contact@omniengineaistudio.com  
+**WhatsApp:** +91 7415655602
 
-Watch the Loom walkthrough of the n8n + FastAPI + PostgreSQL automation demo:
+---
 
-**[Watch the automation demo on Loom](https://www.loom.com/share/7037a7b67a8a4984bdd69c9fc47f8883)**
+## Business problems we help address
 
-The walkthrough demonstrates the portfolio project's workflow and tested event-processing behavior. The demo is a portfolio project, not a production client deployment. Specific test outcomes should be interpreted as results from the shown test environment.
+Businesses often receive enquiries and operational updates across multiple channels. When these processes rely on manual handling, teams can miss follow-ups, duplicate work, or lose visibility.
 
-## 📊 Core Engineering Capabilities
+OmniEngine AI Studio focuses on solutions such as:
 
-- **Event-Driven Processing:** Webhook-based automation workflows for routing events and coordinating downstream business operations.
-- **Idempotency & Duplicate Prevention:** PostgreSQL-backed idempotency gate using unique event IDs, payload fingerprints, and atomic database transactions.
-- **AI Data Validation:** Structured outputs, schema validation, and explicit checks around LLM-generated data.
-- **Workflow Orchestration:** n8n integrations with external APIs, CRM systems, databases, and business applications.
-- **Data Transformation:** Python, SQL, and validation logic for normalizing, transforming, and processing business data.
-- **Resilient Integrations:** Design patterns for retries, failure visibility, and safe downstream processing.
+- **Lead capture and management** — collect enquiry details, structure lead information, and route it into business systems.
+- **WhatsApp business workflows** — support enquiry responses and communication workflows, subject to customer consent and WhatsApp platform policies.
+- **CRM and sales operations** — connect forms, spreadsheets, CRMs, and other tools to reduce repetitive data entry.
+- **Appointment and task coordination** — connect scheduling tools and operational workflows.
+- **AI-assisted information processing** — classify enquiries, extract intent, and produce structured outputs for review or downstream workflows.
+- **Reliable API and webhook integrations** — validate incoming events and design safer processing around duplicate deliveries and failures.
 
-> Performance figures and accuracy metrics should be added here only when supported by reproducible benchmarks, test reports, or production measurements.
+The exact scope, integrations, and handover are agreed for each business requirement. Repository examples are reference implementations and are not represented as paid client deployments.
 
-## 📁 Repository Map
+## Solution areas in this repository
 
-### 🤖 1. Enterprise Multi-Agent & Automation Workflows
+### 1. Lead management and customer communication
 
-- **`OmniEngine-Production-Final-GoogleCalendar-Redis-HubSpot-Postgres.json`** — Workflow integrating Google Calendar, Redis, HubSpot, and PostgreSQL for coordinated business operations.
-- **`Shopify WhatsApp Abandoned Cart Recovery — AI Automation.json`** — Workflow for processing abandoned-cart events and coordinating WhatsApp recovery communications.
-- **`whatsapp-auto-reply-bot.json`** — WhatsApp automation workflow.
-- **`notion-todoist-2way-sync.json`** — Two-way synchronization workflow for Notion and Todoist.
-- **`website-data-splitter-workflow.json`** — Workflow for splitting website data into manageable units.
+Workflow assets include WhatsApp automation, enquiry processing, and AI-assisted intent extraction. These can serve as starting points for tailored lead-management workflows.
 
-### 🛡️ 2. Validation & Data Processing
+Relevant files:
+- `whatsapp-auto-reply-bot.json` — WhatsApp message automation workflow.
+- `AI Powered_ Autonomous Real Estate NLP & Intent Engine -.json` — intent extraction for real-estate enquiries, including informal Roman Hinglish requests.
+- `Shopify WhatsApp Abandoned Cart Recovery — AI Automation.json` — workflow for abandoned-cart event processing and WhatsApp recovery communication.
 
-- **`AI Powered_ Autonomous Real Estate NLP & Intent Engine -.json`** — AI-powered intent extraction for real-estate requests, including informal Roman Hinglish inputs such as *"kal dopahar 3 baje site visit"*.
-- **`Ai Powerd Zoho to WhatsApp Billing Engine (2).json`** — Invoice and billing automation connecting Zoho-related data processing with WhatsApp workflows.
+### 2. CRM and business workflow integration
 
-### 🔐 3. Python Idempotency Gate
+Connect business applications and data stores to coordinate operational tasks.
 
-- **`idempotency_gate.py`** — PostgreSQL-backed webhook idempotency example featuring:
-  - Pydantic-based payload validation.
-  - SHA-256 payload fingerprinting.
-  - A PostgreSQL primary key on `event_id` to arbitrate duplicate deliveries.
-  - Atomic writes for the event record, example business effect, and completion result.
-  - Rejection of reused event IDs with different payloads.
-  - Duplicate detection and stored-result retrieval.
+Relevant files:
+- `OmniEngine-Production-Final-GoogleCalendar-Redis-HubSpot-Postgres.json` — workflow integrating Google Calendar, Redis, HubSpot, and PostgreSQL.
+- `Ai Powerd Zoho to WhatsApp Billing Engine (2).json` — billing-related data processing and WhatsApp workflow.
+- `notion-todoist-2way-sync.json` — two-way synchronization between Notion and Todoist.
+- `website-data-splitter-workflow.json` — website data splitting and processing workflow.
 
-**Important implementation boundary:** The example demonstrates atomicity for database effects. External CRM, WhatsApp, SMS, or other API calls are not made transactionally by this file. For reliable external delivery, use a transactional outbox, retry handling, and downstream idempotency.
+### 3. Reliable event processing and data validation
 
-### ☁️ 4. Cloudflare Durable Object Reliability Demo
+Automation needs to handle repeated events, malformed inputs, and downstream failures carefully. This repository includes engineering patterns for those concerns.
 
-- **[`cloudflare-durable-object-idempotency-demo/`](cloudflare-durable-object-idempotency-demo/)** — Isolated Cloudflare Worker and SQLite-backed Durable Object demonstrating concurrent reservation control, duplicate protection, retry after release, token fencing, and bearer-token authentication.
-- **Verified live result:** 100 simultaneous same-key requests produced exactly 1 accepted reservation and 99 HTTP 409 duplicate conflicts; all five live test scenarios passed.
-- **Scope:** Isolated test Worker only. Crash/restart recovery, production integration, and production-scale load were not tested.
+- `idempotency_gate.py` — PostgreSQL-backed webhook idempotency example featuring Pydantic validation, SHA-256 payload fingerprints, atomic database writes, duplicate detection, and stored-result retrieval.
+- `cloudflare-durable-object-idempotency-demo/` — isolated Cloudflare Worker and SQLite-backed Durable Object example covering concurrent reservation control, duplicate protection, retry after release, token fencing, and bearer-token authentication.
 
-### 🧰 5. Additional Resources
+**Implementation boundaries:** The PostgreSQL example demonstrates atomicity for database effects; external CRM, WhatsApp, SMS, or other API calls are not transactional within that file. Reliable external delivery may require a transactional outbox, retry handling, and downstream idempotency. The Cloudflare Worker is an isolated test environment; crash/restart recovery, production integration, and production-scale load have not been tested.
 
-- **`README.md`** — Project overview, repository structure, and engineering principles.
-- **`LearnTube-Certificate-sheetal-katre.jpg`** — Assessment certificate image.
+## How an engagement can work
 
-## ⚙️ Engineering Principles
+1. **Understand the workflow** — identify the business process, channels, tools, and current bottlenecks.
+2. **Define a focused scope** — agree on the first workflow, required integrations, permissions, and success criteria.
+3. **Build and validate** — configure the workflow and test it with approved accounts and sample data.
+4. **Handover and support** — provide setup notes and discuss ongoing improvements or support.
 
-1. **Validate at system boundaries:** Reject malformed or unexpected inputs before business processing.
-2. **Use deterministic identity:** Choose a stable event ID that identifies one logical event.
-3. **Make database changes atomic:** Keep related database writes in one transaction.
-4. **Prevent duplicate processing:** Enforce idempotency with database constraints instead of relying solely on application-level checks.
-5. **Handle external side effects explicitly:** Use transactional outbox patterns and downstream idempotency where required.
-6. **Make failures observable:** Use structured logs, clear exceptions, and actionable error handling.
-7. **Verify performance claims:** Measure throughput, latency, failure rates, and data quality using repeatable tests.
+Every implementation is scoped to the client's systems, data access, security requirements, and platform policies. No performance, conversion, or revenue outcome is guaranteed without measurement.
 
-## 🧪 Running the Python Idempotency Example
+## Technology and integrations represented
+
+- n8n workflow automation
+- Python and FastAPI components
+- PostgreSQL and Redis
+- Webhooks and REST APIs
+- LLM-powered structured information processing
+- WhatsApp, Google Calendar, HubSpot, Shopify, Zoho, Notion, and Todoist workflow examples
+- Cloudflare Workers and Durable Objects
+
+The presence of an integration example in this repository does not imply that every integration is currently deployed for a live customer.
+
+## Run the Python idempotency example
 
 ### Requirements
 
@@ -86,28 +91,38 @@ Install dependencies:
 pip install "psycopg[binary]>=3.1,<4" "pydantic>=2.5,<3"
 ```
 
-Configure the database connection:
+Configure a local development database connection. Do not commit credentials:
 
 ```bash
-# Set this in your local environment; do not commit credentials.
 DATABASE_URL=postgresql://user:password@localhost:5432/database
 ```
 
-Run the example against a dedicated development or test database:
+Run against a dedicated development or test database:
 
 ```bash
 python idempotency_gate.py
 ```
 
-The smoke test expects the first delivery to return `processed` and the repeated delivery to return `duplicate`.
+The included smoke test expects the first delivery to return `processed` and a repeated delivery to return `duplicate`. Concurrent delivery, payload-conflict, rollback, and failure-recovery behavior should be covered by additional integration tests before describing the implementation as production-tested.
 
-**Testing status:** Running the smoke test verifies the basic database flow. Concurrent delivery, payload-conflict, rollback, and failure-recovery behavior should be covered by additional integration tests before describing the implementation as production-tested.
+## Engineering principles
 
-## 🚀 Future Improvements
+- Validate inputs at system boundaries.
+- Use stable identifiers for logical events.
+- Make related database writes atomic.
+- Prevent duplicate processing with database constraints.
+- Handle external side effects with explicit retry and idempotency strategies.
+- Keep failures observable with structured logs and actionable errors.
+- Make performance claims only when supported by reproducible measurements.
 
-- Automated PostgreSQL integration and concurrency tests.
-- GitHub Actions for repeatable test execution.
-- Versioned database migrations.
-- Transactional outbox and retry worker for external API delivery.
-- Reproducible throughput and latency benchmarks.
-- Monitoring for duplicate events, processing failures, and retry rates.
+## Discuss a business requirement
+
+If your team is looking to improve lead handling, WhatsApp enquiry workflows, CRM operations, appointment coordination, or API integrations, contact OmniEngine AI Studio to discuss the process and an appropriate scope.
+
+- **Website:** https://www.omniengineaistudio.com/
+- **Email:** contact@omniengineaistudio.com
+- **WhatsApp:** +91 7415655602
+
+---
+
+*This repository is a collection of solution-oriented workflow implementations and engineering references. It does not claim that every listed workflow is deployed in a client's production environment.*
