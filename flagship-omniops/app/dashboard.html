@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniOps | OmniEngine AI Studio</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa}
+    *{box-sizing:border-box}body{margin:0}.shell{max-width:1120px;margin:auto;padding:28px 20px 60px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+    .brand{font-weight:800;letter-spacing:.02em}.brand span{display:block;font-size:12px;color:#68738a;font-weight:500;margin-top:4px}
+    .pill{font-size:12px;border:1px solid #dce2ed;background:#fff;border-radius:99px;padding:8px 12px;color:#536078}
+    h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.sub{color:#667085;margin:0 0 24px}
+    .toolbar,.panel,.metric{background:white;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 4px 18px #18233a08}
+    .toolbar{padding:14px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    input,select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #d6dce7}
+    input{min-width:220px;flex:1}button{background:#172b4d;color:white;border:0;cursor:pointer;font-weight:650}button.secondary{background:#eef2f8;color:#27364f}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .metric{padding:18px}.metric small{color:#68738a}.metric strong{display:block;font-size:30px;margin-top:8px}
+    .panel{padding:18px;margin-bottom:18px}.panel h2{font-size:17px;margin:0 0 14px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0f5;font-size:13px}th{color:#68738a;font-weight:650}
+    .tag{display:inline-block;border-radius:99px;padding:4px 8px;background:#eef2f8;font-size:11px;text-transform:capitalize}
+    .high{background:#fff0e9;color:#a53d12}.medium{background:#fff8df;color:#866000}.low{background:#eaf7ef;color:#246b40}
+    .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.formgrid textarea{grid-column:1/-1;min-height:90px;resize:vertical}
+    .formgrid input,.formgrid select,.formgrid textarea{width:100%;min-width:0}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+    #notice{font-size:13px;color:#536078;min-height:20px}.foot{color:#8791a4;font-size:12px;text-align:center;margin-top:28px}
+    @media(max-width:720px){.metrics{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.formgrid textarea{grid-column:auto}header{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header><div class="brand">OMNIENGINE AI STUDIO<span>AI-Native Business Systems</span></div><div class="pill">OMNIOPS · LOCAL DEMO</div></header>
+  <h1>Business Operations Hub</h1>
+  <p class="sub">A working reference dashboard for lead intake, prioritisation and sales-team visibility.</p>
+  <section class="toolbar">
+    <input id="apiKey" type="password" placeholder="Enter demo API key" autocomplete="off" aria-label="API key">
+    <button id="saveKey">Connect dashboard</button><button class="secondary" id="refresh">Refresh</button>
+  </section>
+  <section class="metrics">
+    <div class="metric"><small>Total leads</small><strong id="total">—</strong></div>
+    <div class="metric"><small>High priority</small><strong id="high">—</strong></div>
+    <div class="metric"><small>Open follow-ups</small><strong id="open">—</strong></div>
+    <div class="metric"><small>Won</small><strong id="won">—</strong></div>
+  </section>
+  <section class="panel">
+    <h2>Create a sample enquiry</h2>
+    <form id="leadForm">
+      <div class="formgrid">
+        <input name="name" placeholder="Customer name" required minlength="2" maxlength="100">
+        <input name="email" type="email" placeholder="Email (optional)">
+        <input name="phone" placeholder="Phone (optional)">
+        <select name="channel"><option value="website">Website</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="voice">Voice</option><option value="manual">Manual</option></select>
+        <textarea name="message" placeholder="What does the customer need?" required minlength="5" maxlength="4000"></textarea>
+      </div>
+      <div class="actions"><label><input type="checkbox" name="consent" required style="min-width:0;flex:none"> Customer has consented to be contacted</label><button type="submit">Create lead</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="actions"><h2>Lead pipeline</h2><select id="statusFilter"><option value="">All statuses</option><option>new</option><option>contacted</option><option>qualified</option><option>won</option><option>lost</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Channel</th><th>Priority</th><th>Score</th><th>Status</th><th>Created</th><th>Update status</th></tr></thead><tbody id="rows"><tr><td colspan="7">Connect using your API key to load demo data.</td></tr></tbody></table></div>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <p class="foot">OmniOps reference implementation · Sample data only · Not a live customer deployment</p>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const key = () => $("apiKey").value.trim();
+  const headers = () => ({ "X-API-Key": key(), "Content-Type": "application/json" });
+  const note = (text) => $("notice").textContent = text;
+  async function api(path, options={}) {
+    const response = await fetch(path, {...options, headers:{...headers(), ...(options.headers||{})}});
+    const data = await response.json().catch(()=>({detail:"Unexpected server response"}));
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+    return data;
+  }
+  async function refresh() {
+    try {
+      const [summary, leads] = await Promise.all([api("/api/v1/dashboard/summary"), api("/api/v1/leads")]);
+      $("total").textContent = summary.total_leads;
+      $("high").textContent = summary.high_priority_leads;
+      $("open").textContent = summary.open_followups;
+      $("won").textContent = summary.by_status.won || 0;
+      renderRows(leads.items);
+      note("Dashboard connected. Data refreshed.");
+    } catch (error) { note(error.message); }
+  }
+  function renderRows(items) {
+    const filter = $("statusFilter").value;
+    const filtered = filter ? items.filter(item => item.status === filter) : items;
+    $("rows").innerHTML = "";
+    if (!filtered.length) { $("rows").innerHTML = '<tr><td colspan="7">No leads found.</td></tr>'; return; }
+    for (const lead of filtered) {
+      const tr = document.createElement("tr");
+      const safe = (value) => { const span=document.createElement("span"); span.textContent=value ?? "—"; return span; };
+      const cells = [lead.name, lead.channel, lead.priority, String(lead.score), lead.status, new Date(lead.created_at).toLocaleString()];
+      cells.forEach((value,index) => {
+        const td=document.createElement("td");
+        const span=safe(value);
+        if(index===2) span.className="tag "+lead.priority;
+        td.appendChild(span); tr.appendChild(td);
+      });
+      const td=document.createElement("td"), select=document.createElement("select");
+      for(const status of ["new","contacted","qualified","won","lost"]){const option=document.createElement("option");option.value=status;option.textContent=status;select.appendChild(option);}
+      select.value=lead.status;
+      select.addEventListener("change", async()=>{try{await api("/api/v1/leads/"+encodeURIComponent(lead.id)+"/status",{method:"PATCH",body:JSON.stringify({status:select.value})});await refresh();}catch(e){note(e.message);}});
+      td.appendChild(select);tr.appendChild(td);$("rows").appendChild(tr);
+    }
+  }
+  $("saveKey").addEventListener("click", refresh);
+  $("refresh").addEventListener("click", refresh);
+  $("statusFilter").addEventListener("change", refresh);
+  $("leadForm").addEventListener("submit", async(event)=>{
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const payload={name:form.get("name"),email:form.get("email")||null,phone:form.get("phone")||null,channel:form.get("channel"),message:form.get("message"),contact_consent:form.get("consent")==="on"};
+    try {
+      const response=await api("/api/v1/leads",{method:"POST",headers:{"Idempotency-Key":crypto.randomUUID()},body:JSON.stringify(payload)});
+      note("Lead created: "+response.lead.id+" · Priority: "+response.lead.priority);
+      event.currentTarget.reset();await refresh();
+    } catch(error) { note(error.message); }
+  });
+</script>
+</body>
+</html>
