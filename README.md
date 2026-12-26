@@ -4,9 +4,26 @@ OmniEngine AI Studio designs AI-powered business systems that help teams manage 
 
 This repository brings together workflow implementations and reusable engineering components for practical business automation. It is intended for business owners, AI startups, and technology partners evaluating automation solutions.
 
+**Featured project:** [OmniOps — AI-Ready Business Operations Hub](./flagship-omniops/README.md)  
 **Website:** https://www.omniengineaistudio.com/  
 **Business enquiries:** contact@omniengineaistudio.com  
 **WhatsApp:** +91 7415655602
+
+---
+
+## Featured project: OmniOps — AI-Ready Business Operations Hub
+
+OmniOps is a local working reference implementation demonstrating a controlled business lead workflow:
+
+- Authenticated lead intake using FastAPI.
+- Request validation and duplicate-delivery protection using idempotency keys.
+- Transparent, rules-based lead prioritisation.
+- Lead lifecycle tracking and audit events.
+- Operational dashboard and summary reporting.
+
+[**Explore OmniOps: architecture, setup instructions, API endpoints, and security boundaries**](./flagship-omniops/README.md)
+
+**Status and scope:** OmniOps is a local reference implementation. It is not represented as a live customer deployment, production SaaS product, or measured business outcome. WhatsApp, email, CRM, calendar, and voice integrations are extension points in this standalone project, not active integrations.
 
 ---
 
@@ -76,7 +93,7 @@ Every implementation is scoped to the client's systems, data access, security re
 - WhatsApp, Google Calendar, HubSpot, Shopify, Zoho, Notion, and Todoist workflow examples
 - Cloudflare Workers and Durable Objects
 
-The presence of an integration example in this repository does not imply that every integration is currently deployed for a live customer.
+The presence of an integration example in this repository does not imply that every listed workflow is currently deployed for a live customer.
 
 ## Run the Python idempotency example
 
